@@ -35,7 +35,7 @@ jobs:
           coverage: xdebug
           ini-file: development
           ini-values: disable_functions='' # do not disable PCNTL functions on PHP < 8.1
-          extensions: sockets, pcntl ${{ matrix.php >= 5.6 && ', event' || '' }} ${{ matrix.php >= 5.4 && (matrix.php < 8.0 && ', ev-1.1.5' || ', ev-rosmanov/pecl-ev@1.2.4') || '' }}
+          extensions: sockets, pcntl ${{ matrix.php >= 5.6 && (matrix.php < 8.1 && ', event-3.2.0' || ', event') || '' }} ${{ matrix.php >= 5.4 && (matrix.php < 8.0 && ', ev-1.1.5' || ', ev-rosmanov/pecl-ev@1.2.4') || '' }}
         env:
           fail-fast: true # fail step if any extension can not be installed
           EV_PATH: . # needed to build ext-ev from git on Ubuntu 26.04, see https://github.com/shivammathur/setup-php/issues/1146
