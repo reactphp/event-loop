@@ -28,6 +28,7 @@ single [`run()`](#run) call that is controlled by the user.
         * [get()](#get)
     * [Loop implementations](#loop-implementations)
         * [StreamSelectLoop](#streamselectloop)
+        * [IoPollLoop](#iopollloop)
         * [ExtEventLoop](#exteventloop)
         * [ExtEvLoop](#extevloop)
         * [ExtUvLoop](#extuvloop)
@@ -328,7 +329,8 @@ event loop implementation first or they will throw a `BadMethodCallException` on
 A `stream_select()` based event loop.
 
 This uses the [`stream_select()`](https://www.php.net/manual/en/function.stream-select.php)
-function and is the only implementation that works out of the box with PHP.
+function and is the only implementation that works out of the box on PHP
+versions before 8.6.
 
 This event loop works out of the box on any PHP version.
 This means that no installation is required and this library works on all
@@ -364,6 +366,22 @@ that are subject to discontinuous time adjustments (time jumps).
 This means that if you schedule a timer to trigger in 30s on PHP < 7.3 and
 then adjust your system time forward by 20s, the timer may trigger in 10s.
 See also [`addTimer()`](#addtimer) for more details.
+
+#### IoPollLoop
+
+A `Io\Poll\Context` based event loop.
+
+This uses PHP's built-in [polling API](https://www.php.net/manual/en/book.io.php),
+introduced in PHP 8.6. The [`Io\Poll\Context`](https://www.php.net/manual/en/class.io-poll-context.php)
+automatically selects an available platform-specific polling backend.
+
+This event loop works out of the box on PHP 8.6 and higher and does not require
+an additional event loop extension. Unlike the [`StreamSelectLoop`](#streamselectloop),
+it does not use `stream_select()` and is not subject to its file descriptor limit.
+
+Like the [`StreamSelectLoop`](#streamselectloop), this event loop supports timers
+and signal handling. Both loops use the same classes for these features under the
+hood, see [`StreamSelectLoop`](#streamselectloop) for the details.
 
 #### ExtEventLoop
 

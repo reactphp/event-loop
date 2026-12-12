@@ -250,6 +250,10 @@ final class Loop
             return new ExtEventLoop();
         }
 
+        if (\PHP_VERSION_ID >= 80600 && \class_exists('Io\Poll\Context', false)) {
+            return new IoPollLoop();
+        }
+
         return new StreamSelectLoop();
         // @codeCoverageIgnoreEnd
     }

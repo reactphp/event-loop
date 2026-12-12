@@ -2,6 +2,7 @@
 
 namespace React\Tests\EventLoop;
 
+use React\EventLoop\IoPollLoop;
 use React\EventLoop\StreamSelectLoop;
 use React\EventLoop\ExtUvLoop;
 
@@ -638,8 +639,8 @@ abstract class AbstractLoopTest extends TestCase
      */
     public function testSignal()
     {
-        if ($this->loop instanceof StreamSelectLoop && !(\function_exists('pcntl_signal') && \function_exists('pcntl_signal_dispatch'))) {
-            $this->markTestSkipped('Signal handling with StreamSelectLoop requires pcntl_signal() and pcntl_signal_dispatch(), see also disable_functions');
+        if (!$this->loopSupportsSignals()) {
+            $this->markTestSkipped('Signal handling with ' . get_class($this->loop) . ' requires pcntl functions that are not available, see also disable_functions');
         }
 
         $called = false;
@@ -673,8 +674,8 @@ abstract class AbstractLoopTest extends TestCase
      */
     public function testSignalMultipleUsagesForTheSameListener()
     {
-        if ($this->loop instanceof StreamSelectLoop && !(\function_exists('pcntl_signal') && \function_exists('pcntl_signal_dispatch'))) {
-            $this->markTestSkipped('Signal handling with StreamSelectLoop requires pcntl_signal() and pcntl_signal_dispatch(), see also disable_functions');
+        if (!$this->loopSupportsSignals()) {
+            $this->markTestSkipped('Signal handling with ' . get_class($this->loop) . ' requires pcntl functions that are not available, see also disable_functions');
         }
 
         $funcCallCount = 0;
@@ -703,8 +704,8 @@ abstract class AbstractLoopTest extends TestCase
      */
     public function testSignalsKeepTheLoopRunning()
     {
-        if ($this->loop instanceof StreamSelectLoop && !(\function_exists('pcntl_signal') && \function_exists('pcntl_signal_dispatch'))) {
-            $this->markTestSkipped('Signal handling with StreamSelectLoop requires pcntl_signal() and pcntl_signal_dispatch(), see also disable_functions');
+        if (!$this->loopSupportsSignals()) {
+            $this->markTestSkipped('Signal handling with ' . get_class($this->loop) . ' requires pcntl functions that are not available, see also disable_functions');
         }
 
         $function = function () {};
@@ -722,8 +723,8 @@ abstract class AbstractLoopTest extends TestCase
      */
     public function testSignalsKeepTheLoopRunningAndRemovingItStopsTheLoop()
     {
-        if ($this->loop instanceof StreamSelectLoop && !(\function_exists('pcntl_signal') && \function_exists('pcntl_signal_dispatch'))) {
-            $this->markTestSkipped('Signal handling with StreamSelectLoop requires pcntl_signal() and pcntl_signal_dispatch(), see also disable_functions');
+        if (!$this->loopSupportsSignals()) {
+            $this->markTestSkipped('Signal handling with ' . get_class($this->loop) . ' requires pcntl functions that are not available, see also disable_functions');
         }
 
         $function = function () {};
@@ -771,5 +772,27 @@ abstract class AbstractLoopTest extends TestCase
         $interval = $end - $start;
 
         $this->assertLessThan($maxInterval, $interval);
+    }
+
+    /**
+     * StreamSelectLoop and IoPollLoop handle signals through ext-pcntl, whose
+     * functions can be disabled through disable_functions even when the
+     * extension itself is loaded. Other loops handle signals natively.
+     *
+     * @return bool
+     */
+    private function loopSupportsSignals()
+    {
+        $pcntl = \function_exists('pcntl_signal') && \function_exists('pcntl_signal_dispatch');
+
+        if ($this->loop instanceof StreamSelectLoop) {
+            return $pcntl;
+        }
+
+        if ($this->loop instanceof IoPollLoop) {
+            return $pcntl && \function_exists('pcntl_async_signals');
+        }
+
+        return true;
     }
 }
