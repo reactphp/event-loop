@@ -69,6 +69,10 @@ final class Factory
             return new ExtLibeventLoop();
         }
 
+        if (\PHP_VERSION_ID >= 80600 && \class_exists('Io\Poll\Context', false)) {
+            return new IoPollLoop();
+        }
+
         return new StreamSelectLoop();
         // @codeCoverageIgnoreEnd
     }
